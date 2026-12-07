@@ -12,6 +12,9 @@ struct WorkPart: Identifiable, Hashable {
 struct ReaderView: View {
     let work: Work
     let library: Library
+    /// A link from another app: open at its citation instead of where the reader left off, and
+    /// jump there when a new link arrives while this work is already open.
+    var link: DeepLinks.Request? = nil
 
     @State private var parts: [WorkPart] = []
     @State private var partIndex = 0
@@ -205,6 +208,11 @@ struct ReaderView: View {
             .presentationDetents([.medium, .large])
         }
         .task(id: work.id) { load() }
+        .onChange(of: link?.id) {
+            guard let citation = link?.citation, !parts.isEmpty,
+                  let target = GoToSheet.resolve(citation, work: work, parts: parts) else { return }
+            goTo(target)
+        }
         .task(id: ItemsKey(parts: parts.count, part: partIndex, metrics: metrics, layout: effectiveLayout,
                            parallel: activeCompanion == nil ? "" : parallelLanguage)) {
             rebuildItems()
@@ -598,7 +606,15 @@ struct ReaderView: View {
             parts = Self.split(blocks, unit: work.partUnit)
             loadCompanion(texts)
             segmentIndex = SegmentIndex(parts: parts)
-            if let saved = restorePosition(), parts.indices.contains(saved.part) {
+            if let citation = link?.citation,
+               let target = GoToSheet.resolve(citation, work: work, parts: parts) {
+                switch target {
+                case .part(let index): partIndex = index
+                case .segment(let index, let segmentID):
+                    partIndex = index
+                    pendingSegment = segmentID
+                }
+            } else if let saved = restorePosition(), parts.indices.contains(saved.part) {
                 partIndex = saved.part
                 anchor = saved.anchor
             }

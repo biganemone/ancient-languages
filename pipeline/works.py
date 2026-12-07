@@ -193,6 +193,12 @@ WORKS = [
          gorman=[f"thuc 1 {r}.xml" for r in ("1-20 bu5", "21-40 bu4", "41-60 bu3", "61-80 bu3", "81-100 bu2",
                                               "101-120 bu2", "121-146 bu3")]
                 + ["thuc 3.1-20 bu1.xml", "thuc 3.21-40 bu1.xml"]),
+    # Xenophon's Anabasis: the text White's First Greek Book prepares for (Greek Tutor links into it).
+    # Gorman's treebanks cover Book 1 entire and Book 3; Morpheus the rest.
+    dict(author="Xenophon", work="tlg0032.tlg006", title="Anabasis", kind="prose", form="history",
+         blocks="chapter", dialect="attic", greek="perseus-grc2", english="perseus-eng2",
+         translator="Carleton L. Brownson", section_blocks=True,
+         gorman=["Xen_Anab_book_1.1-5.xml", "Xen_Anab_book_1.6-9.xml", "Xen_Anab_book_3.xml"]),
     dict(author="Apollodorus", work="tlg0548.tlg001", title="Library", kind="prose", form="history",
          blocks="chapter", dialect="attic", greek="perseus-grc2", english="perseus-eng2",
          translator="J. G. Frazer", section_blocks=True,

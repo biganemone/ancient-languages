@@ -12,7 +12,7 @@ The app ships with the **default texts** below and every dictionary except Old N
 
 | Language | Default texts (ship with the app) | Also available to download | Dictionaries |
 |---|---|---|---|
-| **Greek** | Homer, *Iliad* and *Odyssey*; Plato, *Euthyphro*, *Apology*, *Crito*; Sophocles, *Antigone*; Herodotus; Marcus Aurelius; the New Testament (SBLGNT) | the rest of Plato and Sophocles; Aeschylus; Euripides (all 19 plays); Aristophanes, *Clouds* and *Birds*; Hesiod and the Homeric Hymns; Apollodorus, *Library* and *Epitome*; Thucydides; Josephus, *Jewish War*; the Septuagint; the Gospel of Nicodemus (Acts of Pilate) | LSJ; Middle Liddell; Autenrieth (Homer); Abbott-Smith (New Testament); Logeion short definitions |
+| **Greek** | Homer, *Iliad* and *Odyssey*; Plato, *Euthyphro*, *Apology*, *Crito*; Sophocles, *Antigone*; Herodotus; Xenophon, *Anabasis*; Marcus Aurelius; the New Testament (SBLGNT) | the rest of Plato and Sophocles; Aeschylus; Euripides (all 19 plays); Aristophanes, *Clouds* and *Birds*; Hesiod and the Homeric Hymns; Apollodorus, *Library* and *Epitome*; Thucydides; Josephus, *Jewish War*; the Septuagint; the Gospel of Nicodemus (Acts of Pilate) | LSJ; Middle Liddell; Autenrieth (Homer); Abbott-Smith (New Testament); Logeion short definitions |
 | **Latin** | Vergil, *Aeneid*; Caesar, *Gallic War*; Ovid, *Metamorphoses*; Cicero, *In Catilinam* and *De Amicitia*; Tacitus, *Agricola*, *Germania*, *Annals* 1; the Vulgate | Homer's *Iliad*, *Odyssey* and *Hymns* in the Didot edition's word-for-word Latin (1837–38), line for line with the Greek: read on its own, or shown beside the Greek (Parallel text: Latin) | Lewis & Short; Lewis's Elementary Latin Dictionary |
 | **Hebrew** | the Hebrew Bible (Westminster Leningrad Codex): Torah, Prophets, Writings | — | Brown–Driver–Briggs; Strong's; STEPBible glosses |
 | **Sanskrit** | *Bhagavad Gītā*; the Kaṭha, Muṇḍaka, Taittirīya, Aitareya, Chāndogya, Bṛhadāraṇyaka and Śvetāśvatara Upaniṣads (IAST or Devanāgarī) | — | Macdonell; Monier-Williams |
@@ -20,7 +20,7 @@ The app ships with the **default texts** below and every dictionary except Old N
 | **Old English** | *Beowulf* | the rest of the Anglo-Saxon Poetic Records (Junius, Vercelli and Exeter Books, Paris Psalter, Meters of Boethius, minor poems) | Klaeber's *Beowulf* glossary; Bosworth–Toller |
 | **Old Norse** | — | the Poetic Edda (Pettit's edition and translation); Snorri's Prose Edda; *Njáls saga*; *Egils saga* | Zoëga; Cleasby–Vigfússon (downloaded with the first Old Norse text) |
 
-In all, 477 texts: 165 ship with the app and 312 are downloads. The default list is `pipeline/defaults.py`. Hebrew and Sanskrit each have their own text-size setting.
+In all, 478 texts: 166 ship with the app and 312 are downloads. The default list is `pipeline/defaults.py`. Hebrew and Sanskrit each have their own text-size setting.
 
 Parses come from hand-made treebanks where they exist: Perseus, Gorman, PROIEL, MACULA, OSHB, DCS and Coptic SCRIPTORIUM. Elsewhere they are generated automatically, which is less reliable: by Morpheus for Greek and Latin, by the Coptic SCRIPTORIUM tools for Coptic, from Klaeber's glossary and generated forms for Old English, and from forms generated from Zoëga's headwords for Old Norse.
 
@@ -40,6 +40,22 @@ Parses come from hand-made treebanks where they exist: Perseus, Gorman, PROIEL, 
 2. **Open `app/AncientLanguages.xcodeproj`** in Xcode 16 or later and run it on a simulator. To run on a device, first choose your team under *Signing & Capabilities*.
 
 The app needs iOS 17 or later. It uses the system SQLite, Compression, CryptoKit and WebKit, and one Swift package of its own, [StudyCore](https://github.com/biganemone/studycore) (SQLite, FSRS, the dictionary reader and entry view), which it shares with a sister app. Xcode fetches StudyCore itself; `Package.resolved` pins the commit. To work on StudyCore alongside the app, drag a local checkout of it into the Xcode project navigator: the local copy overrides the fetched one until you remove it.
+
+## Links from other apps
+
+The reader opens `ancientlanguages://read/<work>/<citation>` (`app/AncientLanguages/App/DeepLink.swift`):
+- **`<work>`** is a work's CTS URN, or just its last part.
+- **`<citation>`** is anything the Go To sheet accepts for that work.
+
+```
+ancientlanguages://read/tlg0032.tlg006/1.1.1                    Xenophon, Anabasis 1.1.1
+ancientlanguages://read/urn:cts:greekLit:tlg0012.tlg001/1.1     Iliad 1.1
+```
+
+- **Without a citation,** the text opens where the reader left it.
+- **A text that isn't in the library** gets an alert asking the reader to add it.
+
+Greek Tutor uses these links to send its learners to the *Anabasis*. The URL type is declared in `app/AncientLanguages-Info.plist`, which Xcode merges with the generated Info.plist.
 
 ## How texts are stored
 

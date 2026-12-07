@@ -128,7 +128,7 @@ def to_beta(word):
     return "".join(result)
 
 
-QUANTITY = {"_": "\u0304", "^": "\u0306"}    # macron, breve (Autenrieth marks long vowels)
+BETA_QUANTITY = {"_": "\u0304", "^": "\u0306"}    # macron, breve (Autenrieth marks long vowels)
 
 
 def from_beta(beta, quantity=False):
@@ -154,8 +154,8 @@ def from_beta(beta, quantity=False):
             out.append(FROM_BETA[ch.lower()])
         elif ch in BETA_TO_MARK and out:
             out[-1] += BETA_TO_MARK[ch]
-        elif quantity and ch in QUANTITY and out:
-            out[-1] += QUANTITY[ch]
+        elif quantity and ch in BETA_QUANTITY and out:
+            out[-1] += BETA_QUANTITY[ch]
         elif ch == "'":
             out.append("ʼ")
         i += 1

@@ -11,6 +11,7 @@ URNS = [
     "urn:cts:greekLit:tlg0059.tlg001", "urn:cts:greekLit:tlg0059.tlg002",       # Euthyphro, Apology
     "urn:cts:greekLit:tlg0059.tlg003",                                          # Crito
     "urn:cts:greekLit:tlg0011.tlg002",                                          # Antigone
+    "urn:cts:greekLit:tlg0032.tlg006",                                          # Xenophon, Anabasis
     "urn:cts:copticLit:nh.thomas",                                              # Gospel of Thomas
     "urn:cts:angLit:anon.beowulf",                                              # Beowulf
 ]

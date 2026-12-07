@@ -79,7 +79,7 @@ struct GoToSheet: View {
     }
 
     private func go() {
-        if let target = resolve(text.trimmingCharacters(in: .whitespaces)) {
+        if let target = Self.resolve(text.trimmingCharacters(in: .whitespaces), work: work, parts: parts) {
             notFound = false
             onGo(target)
         } else {
@@ -87,7 +87,9 @@ struct GoToSheet: View {
         }
     }
 
-    private func resolve(_ query: String) -> Target? {
+    /// A citation in the work's own form ("1.30.2", "5d", "6.237") → where it is. Also used for
+    /// `ancientlanguages://read/…` links (DeepLink).
+    static func resolve(_ query: String, work: Work, parts: [WorkPart]) -> Target? {
         guard !query.isEmpty else { return nil }
         var bookKey: String?
         var ref = query.lowercased()
@@ -104,7 +106,7 @@ struct GoToSheet: View {
         let candidates = parts.filter { bookKey == nil || $0.key == bookKey }
         for part in candidates {
             for block in part.blocks {
-                for segment in block.segments where matches(segment, ref) {
+                for segment in block.segments where matches(segment, ref, work: work, parts: parts) {
                     return .segment(part: part.id, segmentID: segment.id)
                 }
             }
@@ -112,7 +114,7 @@ struct GoToSheet: View {
         return nil
     }
 
-    private func matches(_ segment: Segment, _ ref: String) -> Bool {
+    private static func matches(_ segment: Segment, _ ref: String, work: Work, parts: [WorkPart]) -> Bool {
         // a work without books (De Amicitia "12", Agricola "12.3"): the citation itself, or its first section
         if segment.cite == ref || (parts.count == 1 && segment.cite.hasPrefix(ref + ".")) { return true }
         if work.form == "history" || work.form == "sections" {

@@ -5,6 +5,7 @@ struct AncientLanguagesApp: App {
     @State private var library = Library()
     @State private var catalog = Catalog.load()
     @State private var modules: ModuleManager?
+    @State private var deepLinks = DeepLinks()
 
     init() {
         Fonts.registerBundledFonts()
@@ -22,6 +23,13 @@ struct AncientLanguagesApp: App {
             }
             .environment(AnnotationStore.shared)
             .environment(StudyStore.shared)
+            .environment(deepLinks)
+            .onOpenURL { url in
+                if let request = DeepLinks.parse(url) {
+                    UserDefaults.standard.set(RootTab.read.rawValue, forKey: SettingsKey.rootTab)
+                    deepLinks.pending = request
+                }
+            }
             .task {
                 guard !library.ready else { return }
                 await library.prepare(catalog: catalog)

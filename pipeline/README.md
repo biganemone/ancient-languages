@@ -170,7 +170,7 @@ Dictionaries:
 - Perseus texts and treebank: CC BY-SA 3.0.
 - Logeion LSJ, Middle Liddell and short definitions: CC BY-SA. Credit Perseus/Tufts and Helma Dik/Logeion.
 - Autenrieth (Perseus): CC BY-SA 3.0. Credit Perseus/Tufts.
-- Vanessa Gorman's Greek dependency treebanks (Plato's *Apology* and *Crito*, Thucydides 1 and 3.1–40, *Jewish War* 1.1–512): CC BY-SA 4.0.
+- Vanessa Gorman's Greek dependency treebanks (Plato's *Apology* and *Crito*, Thucydides 1 and 3.1–40, Xenophon's *Anabasis* 1 and 3, *Jewish War* 1.1–512): CC BY-SA 4.0.
 - SBL Greek New Testament: CC BY 4.0 (Society of Biblical Literature and Logos Bible Software).
 - MACULA Greek Linguistic Datasets (Biblica): CC BY 4.0. Credit "MACULA Greek Linguistic Datasets, available at https://github.com/Clear-Bible/macula-greek/".
 - Berean Standard Bible: public domain (from scrollmapper/bible_databases, MIT).

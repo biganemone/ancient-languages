@@ -12,6 +12,10 @@ struct LibraryView: View {
     @State private var query = ""
     @State private var adding: AddScope?
     @State private var removing: Removal?
+    @State private var path: [Work] = []
+    @State private var link: DeepLinks.Request?     // the link that opened the reader on top
+    @State private var missingLink: DeepLinks.Request?
+    @Environment(DeepLinks.self) private var deepLinks
     @Environment(ModuleManager.self) private var modules
 
     /// Texts about to be removed, waiting for confirmation.
@@ -32,7 +36,7 @@ struct LibraryView: View {
     private var collapsed: Set<String> { Set(collapsedStore.split(separator: "\n").map(String.init)) }
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             List {
                 if let problem = library.problem {
                     Section {
@@ -126,8 +130,29 @@ struct LibraryView: View {
                 Text(removal.message)
             }
             .navigationDestination(for: Work.self) { work in
-                ReaderView(work: work, library: library)
+                ReaderView(work: work, library: library,
+                           link: work == path.last ? link : nil)
                     .toolbar(.hidden, for: .tabBar)     // the page gets the whole screen
+            }
+            .onChange(of: path) { _, now in
+                if now.isEmpty { link = nil }   // a link's citation is for that one visit
+            }
+            .onChange(of: deepLinks.pending, initial: true) { _, request in
+                guard let request else { return }
+                deepLinks.pending = nil
+                if let work = DeepLinks.work(for: request, in: library.works) {
+                    link = request
+                    path = [work]
+                } else {
+                    path = []               // the alert shows over the library, not under a reader
+                    missingLink = request
+                }
+            }
+            .alert("Text not in your library", isPresented: Binding(get: { missingLink != nil },
+                                                                     set: { if !$0 { missingLink = nil } })) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text("Add it from Add Texts, then open the link again.")
             }
         }
     }
