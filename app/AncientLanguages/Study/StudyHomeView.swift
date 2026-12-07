@@ -1,4 +1,5 @@
 import SwiftUI
+import StudyCore
 
 /// The Study shelf: decks with today's due and new counts.
 struct StudyHomeView: View {
@@ -70,6 +71,7 @@ struct DeckRow: View {
         let entries = VocabularyCache.shared.entries(for: deck, library: library, store: store,
                                                      annotations: annotations)
         let plan = StudyPlanner.plan(deck: deck, entries: entries, store: store)
+        let progress = StudyPlanner.progress(deck: deck, entries: entries, store: store)
         VStack(alignment: .leading, spacing: 3) {
             Text(deck.name).font(.headline)
             HStack(spacing: 10) {
@@ -80,10 +82,44 @@ struct DeckRow: View {
             }
             .font(.caption).foregroundStyle(.secondary)
             .labelStyle(.titleAndIcon)
+            if progress.total > 0 {
+                HStack(spacing: 8) {
+                    DeckProgressBar(progress: progress).frame(maxWidth: 160)
+                    Text("\(StudyProgress.percent(progress.startedFraction)) started · \(StudyProgress.percent(progress.solidFraction)) solid")
+                        .font(.caption).foregroundStyle(.secondary).monospacedDigit()
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("\(StudyProgress.percent(progress.startedFraction)) of words started, \(StudyProgress.percent(progress.solidFraction)) solid")
+            }
             if !deck.isMyWords {
                 Text(DeckEditor.describe(deck.sources, works: library.works))
                     .font(.caption2).foregroundStyle(.tertiary).lineLimit(1)
             }
         }
+    }
+}
+
+/// A deck's progress as one bar: solid words in full colour, started ones paler behind them.
+/// "Solid" means every card the deck asks for that word would hold for three weeks.
+struct DeckProgressBar: View {
+    let progress: StudyProgress
+
+    var body: some View {
+        GeometryReader { geometry in
+            let w = geometry.size.width
+            ZStack(alignment: .leading) {
+                Capsule().fill(Color.secondary.opacity(0.18))
+                Capsule().fill(Color.accentColor.opacity(0.35))
+                    .frame(width: visible(progress.startedFraction, w))
+                Capsule().fill(Color.accentColor)
+                    .frame(width: visible(progress.solidFraction, w))
+            }
+        }
+        .frame(height: 5)
+    }
+
+    /// Any progress at all shows as at least a dot.
+    private func visible(_ fraction: Double, _ width: CGFloat) -> CGFloat {
+        fraction <= 0 ? 0 : max(5, width * fraction)
     }
 }

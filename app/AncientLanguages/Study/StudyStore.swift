@@ -78,6 +78,9 @@ final class StudyStore {
         saved.known.contains(entryKey) || saved.hidden.contains(entryKey) || saved.deleted.contains(entryKey)
     }
 
+    /// Marked "I already know this": counts as solid in a deck's progress.
+    func isKnown(_ entryKey: String) -> Bool { saved.known.contains(entryKey) }
+
     func setAside(_ entryKey: String, as kind: SetAside) {
         switch kind {
         case .known: saved.known.insert(entryKey)

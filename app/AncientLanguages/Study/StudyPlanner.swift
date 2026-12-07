@@ -1,4 +1,5 @@
 import Foundation
+import StudyCore
 
 /// A card to show: an entry in one direction.
 struct StudyCard: Identifiable, Hashable {
@@ -43,6 +44,21 @@ enum StudyPlanner {
             func score(_ e: VocabEntry) -> Double { w * (freqRank[e.key] ?? 1) + (1 - w) * (posRank[e.key] ?? 1) }
             return entries.sorted { (score($0), $0.position) < (score($1), $1.position) }
         }
+    }
+
+    /// How far along a deck is: of its words (those it would teach, plus those marked
+    /// "I already know this"), how many are started and how many solid (StudyCore's
+    /// `StudyProgress`: every card the deck asks holds for three weeks). Hidden and deleted
+    /// words don't count.
+    static func progress(deck: Deck, entries: [VocabEntry], store: StudyStore) -> StudyProgress {
+        let directions: [CardDirection] = deck.bothDirections ? [.toEnglish, .fromEnglish] : [.toEnglish]
+        var progress = StudyProgress()
+        for e in entries where e.gloss != nil && !(deck.skipFunctionWords && e.isFunctionWord && !deck.isMyWords) {
+            let known = store.isKnown(e.key)
+            guard known || !store.isSetAside(e.key) else { continue }
+            progress.add(directions.map { store.card(e.cardKey($0)) }, known: known)
+        }
+        return progress
     }
 
     struct Plan {

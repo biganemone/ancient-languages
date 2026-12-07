@@ -69,11 +69,18 @@ for f in "$modules"/*.db.z; do
   grep -qxF "$(basename "$f")" <<<"$have" || todo+=("$f")
 done
 echo "${#todo[@]} module(s) to upload"
-# in batches, so an interruption loses little; re-run to finish
-for ((i = 0; i < ${#todo[@]}; i += 25)); do
-  gh release upload "$tag" --repo "$REPO" "${todo[@]:i:25}"
-  done_n=$((i + 25)); [ $done_n -gt ${#todo[@]} ] && done_n=${#todo[@]}
+# In small, paced batches: GitHub's secondary rate limit refuses a few hundred
+# uploads in a row. A refused batch is retried after a wait; re-run to finish.
+batch=10
+for ((i = 0; i < ${#todo[@]}; i += batch)); do
+  tries=0
+  until gh release upload "$tag" --repo "$REPO" --clobber "${todo[@]:i:batch}"; do
+    tries=$((tries + 1)); [ $tries -ge 6 ] && { echo "giving up; re-run to finish"; exit 1; }
+    echo "  refused; waiting 5 minutes"; sleep 300
+  done
+  done_n=$((i + batch)); [ $done_n -gt ${#todo[@]} ] && done_n=${#todo[@]}
   echo "  uploaded $done_n/${#todo[@]}"
+  [ $done_n -lt ${#todo[@]} ] && sleep 60
 done
 
 # 3. check: every module is there, and one downloads with the right checksum
